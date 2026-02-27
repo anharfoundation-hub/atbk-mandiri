@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A-TBK ANHAR — Self Assessment Karakter</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Syne', 'sans-serif'],
+          body: ['Plus Jakarta Sans', 'sans-serif'],
+        },
+        colors: {
+          brand: {
+            50: '#eff6ff',
+            100: '#dbeafe',
+            400: '#60a5fa',
+            500: '#3b82f6',
+            600: '#2563eb',
+            700: '#1d4ed8',
+            800: '#1e40af',
+            900: '#1e3a8a',
+          },
+          amber: {
+            400: '#fbbf24',
+            500: '#f59e0b',
+            600: '#d97706',
+          }
+        },
+        animation: {
+          'slide-up': 'slideUp 0.4s cubic-bezier(0.22,1,0.36,1) both',
+          'bounce-in': 'bounceIn 0.5s cubic-bezier(0.22,1,0.36,1)',
+          'pulse-dot': 'pulseDot 1.5s ease-in-out infinite',
+          'spin-slow': 'spin 1s linear infinite',
+          'fade-in': 'fadeIn 0.3s ease both',
+        },
+        keyframes: {
+          slideUp: { from: { opacity: '0', transform: 'translateY(20px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+          bounceIn: { from: { opacity: '0', transform: 'scale(0.5)' }, to: { opacity: '1', transform: 'scale(1)' } },
+          pulseDot: { '0%,100%': { transform: 'scale(1)' }, '50%': { transform: 'scale(1.15)' } },
+          fadeIn: { from: { opacity: '0' }, to: { opacity: '1' } },
+        }
+      }
+    }
+  }
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .font-display { font-family: 'Syne', sans-serif; }
+  
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+  
+  /* Custom radio/checkbox hide */
+  .opt-radio input[type=radio],
+  .opt-cb input[type=checkbox] { display: none; }
+  
+  .opt-radio:has(input:checked) { 
+    border-color: #2563eb !important; 
+    background: linear-gradient(135deg, #eff6ff, #dbeafe) !important;
+  }
+  .opt-radio:has(input:checked) .check-ring {
+    background: #2563eb;
+    border-color: #2563eb;
+  }
+  .opt-radio:has(input:checked) .check-ring::after {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+    margin: auto;
+    margin-top: 4px;
+  }
+
+  /* Brain quiz grid card */
+  .bq-card:has(input:checked) {
+    border-color: #2563eb !important;
+    background: #2563eb !important;
+    color: white !important;
+  }
+  .bq-card:has(input:checked) * { color: white !important; }
+
+  /* Jenjang pill */
+  .jenjang-pill.checked {
+    border-color: #2563eb !important;
+    background: #2563eb !important;
+    color: white !important;
+  }
+
+  /* MI card */
+  .mi-card.selected {
+    border-color: #2563eb !important;
+    background: linear-gradient(135deg, #1d4ed8, #7c3aed) !important;
+    color: white !important;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.35) !important;
+  }
+  .mi-card.selected * { color: white !important; }
+
+  /* Hide all steps */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; animation: slideUp 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bounceIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loader-ring {
+    width: 72px; height: 72px;
+    border: 5px solid #dbeafe;
+    border-top-color: #3b82f6;
+    border-right-color: #f59e0b;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  .ps-dot.active-dot { animation: pulseDot 1.5s ease-in-out infinite; }
+
+  /* Upload zone */
+  .upload-zone { cursor: pointer; transition: all 0.2s; }
+  .upload-zone:hover { border-color: #3b82f6; background: #eff6ff; }
+  .upload-zone.has-img { border-style: solid; border-color: #3b82f6; padding: 8px; }
+
+  /* Gradient card top bar */
+  .card-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+  .bar-blue::before { background: linear-gradient(to right, #3b82f6, #8b5cf6); }
+  .bar-amber::before { background: linear-gradient(to right, #f59e0b, #f97316); }
+  .bar-green::before { background: linear-gradient(to right, #10b981, #3b82f6); }
+  .bar-red::before { background: linear-gradient(to right, #ef4444, #ec4899); }
+  .bar-violet::before { background: linear-gradient(to right, #8b5cf6, #ec4899); }
+
+  input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+  
+  @media (max-width: 420px) {
+    .mi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 overflow-x-hidden relative">
+
+<!-- BG BLOBS -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+  <div class="absolute -top-32 -left-32 w-80 h-80 bg-blue-200 rounded-full opacity-20 blur-3xl"></div>
+  <div class="absolute top-1/4 -right-20 w-64 h-64 bg-amber-200 rounded-full opacity-20 blur-3xl"></div>
+  <div class="absolute bottom-1/4 left-10 w-56 h-56 bg-violet-200 rounded-full opacity-15 blur-3xl"></div>
+  <div class="absolute -bottom-20 right-1/4 w-72 h-72 bg-emerald-200 rounded-full opacity-15 blur-3xl"></div>
+</div>
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b-2 border-blue-100 px-4 h-14 flex items-center justify-between shadow-sm">
+  <div class="flex items-center gap-2.5">
+    <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center text-lg shadow-md shadow-blue-200">🧠</div>
+    <div>
+      <div class="font-display text-base font-800 text-blue-800 leading-none">A-TBK <span class="text-amber-500">ANHAR</span></div>
+    </div>
+    <div class="text-[10px] font-bold tracking-widest uppercase bg-gradient-to-r from-amber-500 to-orange-500 text-white px-2 py-0.5 rounded-full shadow-sm">Self Assessment</div>
+  </div>
+  <div class="text-xs text-slate-400 font-semibold flex items-center gap-1.5">
+    <i class="fa-solid fa-pen-to-square text-blue-400"></i>
+    <span class="hidden sm:inline">Karakter</span>
+  </div>
+</header>
+
+<!-- PROGRESS BAR (steps 1-4) -->
+<div id="progressWrap" class="sticky top-14 z-40 bg-white/95 backdrop-blur border-b-2 border-blue-50 px-4 py-3" style="display:none;">
+  <div class="max-w-lg mx-auto flex items-center justify-between gap-1">
+    
+    <div class="flex-1 flex flex-col items-center relative" id="psi1">
+      <div class="relative z-10">
+        <div class="ps-dot w-9 h-9 rounded-full border-2 border-slate-200 bg-white flex items-center justify-center text-sm font-bold text-slate-400 transition-all duration-300" id="dot1">📋</div>
+      </div>
+      <div class="text-[10px] font-bold text-slate-400 mt-1 text-center leading-tight" id="lbl1">Data<br>Diri</div>
+      <div class="absolute top-4.5 left-1/2 w-full h-0.5 bg-slate-200 z-0" id="line1"></div>
+    </div>
+
+    <div class="flex-1 flex flex-col items-center relative" id="psi2">
+      <div class="relative z-10">
+        <div class="ps-dot w-9 h-9 rounded-full border-2 border-slate-200 bg-white flex items-center justify-center text-sm font-bold text-slate-400 transition-all duration-300" id="dot2">📷</div>
+      </div>
+      <div class="text-[10px] font-bold text-slate-400 mt-1 text-center leading-tight" id="lbl2">Upload<br>Tulisan</div>
+      <div class="absolute top-4.5 left-1/2 w-full h-0.5 bg-slate-200 z-0" id="line2"></div>
+    </div>
+
+    <div class="flex-1 flex flex-col items-center relative" id="psi3">
+      <div class="relative z-10">
+        <div class="ps-dot w-9 h-9 rounded-full border-2 border-slate-200 bg-white flex items-center justify-center text-sm font-bold text-slate-400 transition-all duration-300" id="dot3">🧠</div>
+      </div>
+      <div class="text-[10px] font-bold text-slate-400 mt-1 text-center leading-tight" id="lbl3">Kuis<br>Diri</div>
+      <div class="absolute top-4.5 left-1/2 w-full h-0.5 bg-slate-200 z-0" id="line3"></div>
+    </div>
+
+    <div class="flex-1 flex flex-col items-center relative" id="psi4">
+      <div class="relative z-10">
+        <div class="ps-dot w-9 h-9 rounded-full border-2 border-slate-200 bg-white flex items-center justify-center text-sm font-bold text-slate-400 transition-all duration-300" id="dot4">🏆</div>
+      </div>
+      <div class="text-[10px] font-bold text-slate-400 mt-1 text-center leading-tight" id="lbl4">Kecerdasan<br>Majemuk</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONTAINER -->
+<div class="max-w-lg mx-auto px-4 py-8 pb-20 relative z-10">
+
+<!-- ═══════════════════════════════ STEP 0 — SYARAT ═══════════════════════════════ -->
+<div id="step-0" class="step-panel active">
+  
+  <div class="text-center mb-7">
+    <span class="text-5xl block mb-3" style="animation: bounceIn 0.5s cubic-bezier(0.22,1,0.36,1);">📝</span>
+    <h1 class="font-display text-2xl sm:text-3xl font-800 text-blue-900 mb-2 leading-tight">A-TBK Self Assessment</h1>
+    <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">Sebelum memulai, baca dulu syarat & ketentuan foto tulisan tangan berikut ya! 🙏</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border-2 border-red-200 shadow-sm overflow-hidden relative card-bar bar-red mb-5">
+    <div class="p-5 pt-6">
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center text-red-500"><i class="fa-solid fa-triangle-exclamation text-sm"></i></div>
+        <span class="font-display text-sm font-700 text-red-800">⚠️ Syarat & Ketentuan Foto Tulisan Tangan</span>
+      </div>
+      
+      <div class="bg-red-50 border-l-4 border-red-400 rounded-lg px-4 py-3 mb-4 text-xs text-red-800 leading-relaxed">
+        <strong>Penting!</strong> Pastikan kamu memenuhi semua syarat berikut agar analisa grafologi akurat dan valid.
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <!-- Item syarat -->
+        <div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-3.5">
+          <div class="w-7 h-7 min-w-7 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">1</div>
+          <div><p class="text-xs font-bold text-red-800 mb-0.5">📄 Kertas HVS Polos Tanpa Garis</p><p class="text-xs text-red-700 leading-relaxed">Pastikan tulisan ditulis di kertas HVS putih polos, tanpa garis, kotak, atau motif apapun.</p></div>
+        </div>
+        <div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-3.5">
+          <div class="w-7 h-7 min-w-7 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">2</div>
+          <div><p class="text-xs font-bold text-red-800 mb-0.5">🖊️ Hanya Boleh Menggunakan Pulpen</p><p class="text-xs text-red-700 leading-relaxed">Tidak boleh menggunakan pensil, spidol, atau alat tulis lain. Hanya pulpen tinta hitam atau biru.</p></div>
+        </div>
+        <div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-3.5">
+          <div class="w-7 h-7 min-w-7 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">3</div>
+          <div><p class="text-xs font-bold text-red-800 mb-0.5">🪑 Tulis di Permukaan Datar & Rata</p><p class="text-xs text-red-700 leading-relaxed">Harus menulis di permukaan yang datar dan rata. Tidak boleh berlubang, bergelombang, atau bertekstur.</p></div>
+        </div>
+        <div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-3.5">
+          <div class="w-7 h-7 min-w-7 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">4</div>
+          <div><p class="text-xs font-bold text-red-800 mb-0.5">📱 Posisi Foto Tegak Lurus (Portrait)</p><p class="text-xs text-red-700 leading-relaxed">Ketika difoto, posisi kamera dan kertas harus tegak lurus dalam mode portrait. Jangan miring atau landscape.</p></div>
+        </div>
+        <div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-3.5">
+          <div class="w-7 h-7 min-w-7 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">5</div>
+          <div><p class="text-xs font-bold text-red-800 mb-0.5">🔍 Foto Harus Jelas & Terang</p><p class="text-xs text-red-700 leading-relaxed">Foto tidak boleh pecah, buram, atau gelap. Foto yang jelas sangat penting untuk keakuratan analisa grafologi.</p></div>
+        </div>
+        <div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-3.5">
+          <div class="w-7 h-7 min-w-7 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">6</div>
+          <div><p class="text-xs font-bold text-red-800 mb-0.5">✍️ Tulisan dalam Bentuk Karangan Essay</p><p class="text-xs text-red-700 leading-relaxed">Bukan dalam bentuk poin-poin atau daftar. Harus berupa paragraf narasi yang mengalir secara alami.</p></div>
+        </div>
+        <div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-3.5">
+          <div class="w-7 h-7 min-w-7 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">7</div>
+          <div><p class="text-xs font-bold text-red-800 mb-0.5">📜 Minimal 4 Paragraf</p><p class="text-xs text-red-700 leading-relaxed">Tulisan dibuat dalam bentuk paragraf minimal 4 paragraf agar analisa pola tulisan dapat dilakukan secara menyeluruh.</p></div>
+        </div>
+        <!-- Tema highlight -->
+        <div class="flex gap-3 items-start bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-orange-400 rounded-xl p-4">
+          <div class="w-7 h-7 min-w-7 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center text-white text-base">✦</div>
+          <div>
+            <p class="text-xs font-bold text-orange-900 mb-1">🎯 Tema Tulisan Wajib:</p>
+            <p class="text-base font-display font-bold text-orange-600 italic leading-snug mb-1">"Impianku 5-10 Tahun ke Depan"</p>
+            <p class="text-xs text-orange-800 leading-relaxed">Tuliskan impian, harapan, dan rencana hidupmu secara bebas dan jujur dalam tulisan tangan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-4 mb-6">
+    <div class="flex items-center gap-2.5 mb-2">
+      <span class="text-xl">✅</span>
+      <p class="font-display text-sm font-700 text-emerald-800">Saya telah membaca & memahami semua syarat di atas</p>
+    </div>
+    <p class="text-xs text-emerald-700 leading-relaxed">Dengan menekan tombol di bawah, saya menyatakan bahwa tulisan tangan yang akan saya upload telah memenuhi semua syarat dan ketentuan yang berlaku.</p>
+  </div>
+
+  <button onclick="goTo(1)" class="w-full py-3.5 px-6 rounded-2xl font-bold text-base text-white bg-gradient-to-r from-emerald-500 to-teal-600 shadow-lg shadow-emerald-200 flex items-center justify-center gap-2.5 active:scale-95 transition-all">
+    <i class="fa-solid fa-check-circle"></i> Mulai A-TBK Self Assessment
+  </button>
+</div>
+
+<!-- ═══════════════════════════════ STEP 1 — DATA DIRI ═══════════════════════════════ -->
+<div id="step-1" class="step-panel">
+  
+  <div class="text-center mb-7">
+    <span class="text-5xl block mb-3">👋</span>
+    <h1 class="font-display text-2xl sm:text-3xl font-800 text-blue-900 mb-2 leading-tight">Halo! Siapa Namamu?</h1>
+    <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">Isi data diri dulu ya, supaya laporan hasil asesmen bisa dibuat khusus untukmu! 😊</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border-2 border-blue-100 shadow-sm overflow-hidden relative card-bar bar-blue mb-4">
+    <div class="p-5 pt-6">
+      <div class="flex items-center gap-2 mb-5">
+        <div class="w-7 h-7 bg-blue-100 rounded-lg flex items-center justify-center"><i class="fa-solid fa-id-card text-blue-600 text-xs"></i></div>
+        <span class="font-display text-sm font-700 text-blue-800">Data Identitas</span>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-blue-700 mb-1.5 uppercase tracking-wide">Nama Lengkap ✨</label>
+        <div class="relative">
+          <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400 text-sm"></i>
+          <input type="text" id="studentName" placeholder="Tulis nama lengkapmu di sini..." class="w-full pl-10 pr-4 py-3 border-2 border-slate-200 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-slate-50 focus:bg-white">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-blue-700 mb-1.5 uppercase tracking-wide">Nomor HP / WhatsApp 📱</label>
+        <div class="relative">
+          <i class="fa-solid fa-phone absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400 text-sm"></i>
+          <input type="tel" id="studentPhone" placeholder="Contoh: 08123456789" class="w-full pl-10 pr-4 py-3 border-2 border-slate-200 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-slate-50 focus:bg-white">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label class="block text-xs font-bold text-blue-700 mb-1.5 uppercase tracking-wide">Usia 🎂</label>
+          <div class="relative">
+            <i class="fa-solid fa-cake-candles absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400 text-sm"></i>
+            <input type="number" id="studentAge" placeholder="Usiamu" min="6" max="25" class="w-full pl-10 pr-2 py-3 border-2 border-slate-200 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-slate-50 focus:bg-white">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-blue-700 mb-1.5 uppercase tracking-wide">Jenis Kelamin</label>
+          <select id="studentGender" class="w-full px-3 py-3 border-2 border-slate-200 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-slate-50 focus:bg-white appearance-none">
+            <option value="Laki-laki">♂ Laki-laki</option>
+            <option value="Perempuan">♀ Perempuan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-blue-700 mb-1.5 uppercase tracking-wide">Asal Sekolah 🏫</label>
+        <div class="relative">
+          <i class="fa-solid fa-school absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400 text-sm"></i>
+          <input type="text" id="schoolName" placeholder="Nama sekolah atau instansimu" class="w-full pl-10 pr-4 py-3 border-2 border-slate-200 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-slate-50 focus:bg-white">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-blue-700 mb-2 uppercase tracking-wide">Kelas / Jenjang Pendidikan 📚</label>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" class="jenjang-pill border-2 border-slate-200 rounded-xl py-3 text-center transition-all hover:border-blue-400 hover:bg-blue-50" onclick="setJenjang('SD',this)">
+            <span class="block text-2xl mb-1">🏡</span>
+            <span class="text-xs font-bold text-slate-600">SD</span>
+          </button>
+          <button type="button" class="jenjang-pill border-2 border-slate-200 rounded-xl py-3 text-center transition-all hover:border-blue-400 hover:bg-blue-50" onclick="setJenjang('SMP',this)">
+            <span class="block text-2xl mb-1">📐</span>
+            <span class="text-xs font-bold text-slate-600">SMP</span>
+          </button>
+          <button type="button" class="jenjang-pill border-2 border-slate-200 rounded-xl py-3 text-center transition-all hover:border-blue-400 hover:bg-blue-50" onclick="setJenjang('SMA',this)">
+            <span class="block text-2xl mb-1">🎓</span>
+            <span class="text-xs font-bold text-slate-600">SMA/SMK</span>
+          </button>
+          <button type="button" class="jenjang-pill border-2 border-slate-200 rounded-xl py-3 text-center transition-all hover:border-blue-400 hover:bg-blue-50" onclick="setJenjang('Lainnya',this)">
+            <span class="block text-2xl mb-1">🌟</span>
+            <span class="text-xs font-bold text-slate-600">Lainnya</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-3 mt-2">
+    <button onclick="goTo(0)" class="flex items-center gap-2 px-5 py-3.5 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all active:scale-95">
+      <i class="fa-solid fa-arrow-left"></i> Kembali
+    </button>
+    <button onclick="goTo(2)" class="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 hover:shadow-blue-300 transition-all active:scale-95">
+      Lanjut Yuk! <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ STEP 2 — UPLOAD FOTO ═══════════════════════════════ -->
+<div id="step-2" class="step-panel">
+  
+  <div class="text-center mb-7">
+    <span class="text-5xl block mb-3">📷</span>
+    <h1 class="font-display text-2xl sm:text-3xl font-800 text-blue-900 mb-2 leading-tight">Upload Foto Tulisan Tanganmu</h1>
+    <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">Pastikan foto sudah sesuai syarat & ketentuan yang telah dibaca sebelumnya ya! ✅</p>
+  </div>
+
+  <div class="bg-amber-50 border-l-4 border-amber-500 rounded-xl px-4 py-3 mb-4 flex gap-2.5 text-xs text-amber-800 leading-relaxed">
+    <span class="text-base flex-shrink-0">📌</span>
+    <span>Tema tulisan: <strong>"Impianku 5-10 Tahun ke Depan"</strong> — minimal 4 paragraf, ditulis dengan pulpen di kertas HVS polos.</span>
+  </div>
+
+  <label for="fileInput" class="upload-zone block border-2 border-dashed border-blue-200 rounded-2xl text-center bg-blue-50/50 mb-6" id="uploadZone" style="padding: 32px 20px;">
+    <img id="previewImage" src="" alt="Preview" class="max-w-full max-h-56 rounded-xl mx-auto hidden shadow-md">
+    <div id="uploadPlaceholder">
+      <span class="text-5xl block mb-3">📷</span>
+      <p class="font-bold text-blue-700 text-sm mb-1">Tap di sini untuk Upload Foto Tulisan Tangan</p>
+      <p class="text-xs text-slate-400">Format JPG atau PNG · Wajib untuk keakuratan analisa grafologi</p>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" class="hidden">
+  </label>
+
+  <div class="flex gap-3">
+    <button onclick="goTo(1)" class="flex items-center gap-2 px-5 py-3.5 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all active:scale-95">
+      <i class="fa-solid fa-arrow-left"></i> Kembali
+    </button>
+    <button onclick="goTo(3)" class="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 transition-all active:scale-95">
+      Lanjut <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ STEP 3 — KUIS ═══════════════════════════════ -->
+<div id="step-3" class="step-panel">
+  
+  <div class="text-center mb-7">
+    <span class="text-5xl block mb-3">🧠</span>
+    <h1 class="font-display text-2xl sm:text-3xl font-800 text-blue-900 mb-2 leading-tight">Kuis Tentang Dirimu!</h1>
+    <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">Jawab jujur ya! Tidak ada jawaban yang salah. Semua jawaban membantu memahami potensimu! 💪</p>
+  </div>
+
+  <!-- Gaya Belajar -->
+  <div class="bg-white rounded-2xl border-2 border-blue-100 shadow-sm overflow-hidden relative card-bar bar-blue mb-4">
+    <div class="p-5 pt-6">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-7 h-7 bg-blue-100 rounded-lg flex items-center justify-center"><i class="fa-solid fa-lightbulb text-blue-600 text-xs"></i></div>
+        <span class="font-display text-sm font-700 text-blue-800">E. Cara Belajarku</span>
+      </div>
+      <p class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-3 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-blue-500 rounded-full"></span>
+        8. Cara paling mudah aku bisa memahami pelajaran baru:
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <label class="opt-radio flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all">
+          <input type="radio" name="q_learn" value="Visual">
+          <div class="check-ring w-5 h-5 min-w-5 rounded-full border-2 border-slate-300 transition-all"></div>
+          <span class="text-xl">👁️</span>
+          <span class="text-sm font-semibold text-slate-700">Lihat gambar, diagram, video, atau tulisan</span>
+        </label>
+        <label class="opt-radio flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all">
+          <input type="radio" name="q_learn" value="Auditory">
+          <div class="check-ring w-5 h-5 min-w-5 rounded-full border-2 border-slate-300 transition-all"></div>
+          <span class="text-xl">👂</span>
+          <span class="text-sm font-semibold text-slate-700">Dengar penjelasan guru atau diskusi bareng teman</span>
+        </label>
+        <label class="opt-radio flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all">
+          <input type="radio" name="q_learn" value="Kinesthetic">
+          <div class="check-ring w-5 h-5 min-w-5 rounded-full border-2 border-slate-300 transition-all"></div>
+          <span class="text-xl">🙌</span>
+          <span class="text-sm font-semibold text-slate-700">Langsung coba praktik dan gerak-gerak</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dominasi Otak -->
+  <div class="bg-white rounded-2xl border-2 border-amber-100 shadow-sm overflow-hidden relative card-bar bar-amber mb-4">
+    <div class="p-5 pt-6">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-7 h-7 bg-amber-100 rounded-lg flex items-center justify-center"><i class="fa-solid fa-brain text-amber-600 text-xs"></i></div>
+        <span class="font-display text-sm font-700 text-amber-800">F. Tes Dominasi Otak</span>
+      </div>
+      <div class="bg-amber-50 border-l-4 border-amber-500 rounded-lg px-3 py-2.5 mb-4 flex gap-2 text-xs text-amber-800">
+        <span>💡</span><span>Pilih jawaban yang paling <strong>jujur</strong> mencerminkan kebiasaanmu sehari-hari ya!</span>
+      </div>
+
+      <!-- BQ1 -->
+      <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-amber-500 rounded-full"></span>
+        9. Kalau harus ambil keputusan penting, kamu lebih pakai:
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq1" value="kiri" class="hidden">
+          <span class="text-2xl block mb-1.5">🧮</span>
+          <span class="text-xs font-bold text-slate-700">Logika & Analisa</span>
+        </label>
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq1" value="kanan" class="hidden">
+          <span class="text-2xl block mb-1.5">💖</span>
+          <span class="text-xs font-bold text-slate-700">Firasat & Perasaan</span>
+        </label>
+      </div>
+
+      <!-- BQ2 -->
+      <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-amber-500 rounded-full"></span>
+        10. Kamar atau mejamu biasanya:
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq2" value="kiri" class="hidden">
+          <span class="text-2xl block mb-1.5">📐</span>
+          <span class="text-xs font-bold text-slate-700">Rapi & Teratur</span>
+        </label>
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq2" value="kanan" class="hidden">
+          <span class="text-2xl block mb-1.5">🌀</span>
+          <span class="text-xs font-bold text-slate-700">Agak Berantakan</span>
+        </label>
+      </div>
+
+      <!-- BQ3 -->
+      <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-amber-500 rounded-full"></span>
+        11. Kalau waktu luang, kamu lebih suka:
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq3" value="kiri" class="hidden">
+          <span class="text-2xl block mb-1.5">📚</span>
+          <span class="text-xs font-bold text-slate-700">Baca Buku / Belajar</span>
+        </label>
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq3" value="kanan" class="hidden">
+          <span class="text-2xl block mb-1.5">🏠</span>
+          <span class="text-xs font-bold text-slate-700">Kunjungi / Chat Teman</span>
+        </label>
+      </div>
+
+      <!-- BQ4 -->
+      <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-amber-500 rounded-full"></span>
+        12. Kamu tidak suka kalau orang lain datang terlambat:
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq4" value="kiri" class="hidden">
+          <span class="text-2xl block mb-1.5">⏰</span>
+          <span class="text-xs font-bold text-slate-700">Iya, sangat tidak suka</span>
+        </label>
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq4" value="kanan" class="hidden">
+          <span class="text-2xl block mb-1.5">😌</span>
+          <span class="text-xs font-bold text-slate-700">Santai, tidak masalah</span>
+        </label>
+      </div>
+
+      <!-- BQ5 -->
+      <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-amber-500 rounded-full"></span>
+        13. Tanpa lihat jam, kamu bisa perkirakan sudah jam berapa:
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq5" value="kanan" class="hidden">
+          <span class="text-2xl block mb-1.5">🔮</span>
+          <span class="text-xs font-bold text-slate-700">Bisa, cukup akurat</span>
+        </label>
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq5" value="kiri" class="hidden">
+          <span class="text-2xl block mb-1.5">❓</span>
+          <span class="text-xs font-bold text-slate-700">Sulit, sering meleset</span>
+        </label>
+      </div>
+
+      <!-- BQ6 -->
+      <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-amber-500 rounded-full"></span>
+        14. Warna yang paling kamu suka:
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq6" value="kiri" class="hidden">
+          <span class="text-2xl block mb-1.5">🌫️</span>
+          <span class="text-xs font-bold text-slate-700">Warna Teduh / Netral</span>
+        </label>
+        <label class="bq-card border-2 border-slate-200 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <input type="radio" name="bq6" value="kanan" class="hidden">
+          <span class="text-2xl block mb-1.5">🌈</span>
+          <span class="text-xs font-bold text-slate-700">Warna Cerah / Terang</span>
+        </label>
+      </div>
+
+      <!-- Peran Tim -->
+      <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span class="inline-block w-3 h-0.5 bg-amber-500 rounded-full"></span>
+        15. Kalau kerja kelompok, kamu biasanya jadi:
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <label class="opt-radio flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all">
+          <input type="radio" name="q_role" value="Pemimpin">
+          <div class="check-ring w-5 h-5 min-w-5 rounded-full border-2 border-slate-300 transition-all"></div>
+          <span class="text-xl">👑</span>
+          <div><p class="text-sm font-bold text-slate-700">Pemimpin</p><p class="text-xs text-slate-400 leading-relaxed">Yang memimpin dan mengatur jalannya kelompok</p></div>
+        </label>
+        <label class="opt-radio flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all">
+          <input type="radio" name="q_role" value="Eksekutor">
+          <div class="check-ring w-5 h-5 min-w-5 rounded-full border-2 border-slate-300 transition-all"></div>
+          <span class="text-xl">⚙️</span>
+          <div><p class="text-sm font-bold text-slate-700">Eksekutor</p><p class="text-xs text-slate-400 leading-relaxed">Yang mengerjakan tugas dengan tekun dan serius</p></div>
+        </label>
+        <label class="opt-radio flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all">
+          <input type="radio" name="q_role" value="Mediator">
+          <div class="check-ring w-5 h-5 min-w-5 rounded-full border-2 border-slate-300 transition-all"></div>
+          <span class="text-xl">🕊️</span>
+          <div><p class="text-sm font-bold text-slate-700">Mediator</p><p class="text-xs text-slate-400 leading-relaxed">Yang menjaga suasana kelompok tetap rukun dan harmonis</p></div>
+        </label>
+        <label class="opt-radio flex items-center gap-3 p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all">
+          <input type="radio" name="q_role" value="Kreator">
+          <div class="check-ring w-5 h-5 min-w-5 rounded-full border-2 border-slate-300 transition-all"></div>
+          <span class="text-xl">💡</span>
+          <div><p class="text-sm font-bold text-slate-700">Kreator</p><p class="text-xs text-slate-400 leading-relaxed">Yang sering punya ide-ide kreatif dan segar</p></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-3 mt-2">
+    <button onclick="goTo(2)" class="flex items-center gap-2 px-5 py-3.5 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all active:scale-95">
+      <i class="fa-solid fa-arrow-left"></i> Kembali
+    </button>
+    <button onclick="goTo(4)" class="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 transition-all active:scale-95">
+      Lanjut <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ STEP 4 — KECERDASAN MAJEMUK ═══════════════════════════════ -->
+<div id="step-4" class="step-panel">
+  
+  <div class="text-center mb-7">
+    <span class="text-5xl block mb-3">🏆</span>
+    <h1 class="font-display text-2xl sm:text-3xl font-800 text-blue-900 mb-2 leading-tight">Kecerdasanmu yang Istimewa!</h1>
+    <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">Pilih <strong>maksimal 3 kecerdasan</strong> yang paling terasa kuat dalam dirimu. Setiap orang punya kombinasi uniknya sendiri! ✨</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border-2 border-violet-100 shadow-sm overflow-hidden relative card-bar bar-violet mb-4">
+    <div class="p-5 pt-6">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-7 h-7 bg-violet-100 rounded-lg flex items-center justify-center"><i class="fa-solid fa-star text-violet-600 text-xs"></i></div>
+        <span class="font-display text-sm font-700 text-violet-800">G. 7 Kecerdasan Majemuk</span>
+      </div>
+      <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg px-3 py-2.5 mb-4 flex gap-2 text-xs text-blue-800">
+        <span>🎯</span><span>Pilih <strong>1 sampai 3</strong> kecerdasan yang paling menggambarkan dirimu. Tidak ada yang benar atau salah!</span>
+      </div>
+      <div class="text-center mb-4">
+        <span id="miCounter" class="inline-block text-xs font-bold text-slate-500 bg-blue-50 border border-blue-200 rounded-full px-4 py-1.5">0 / 3 dipilih</span>
+      </div>
+      <div class="mi-grid grid grid-cols-3 gap-2.5" id="miGrid" style="gap:10px;">
+        <div class="mi-card border-2 border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all" onclick="toggleMI(this,'Musical')">
+          <input type="checkbox" name="mi" value="Musical" class="hidden">
+          <span class="text-3xl block mb-1.5">🎵</span>
+          <p class="text-xs font-bold text-slate-700 mb-0.5">Musikal</p>
+          <p class="text-[10px] text-slate-400 leading-tight">Suka nyanyi, main musik, ritme</p>
+        </div>
+        <div class="mi-card border-2 border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all" onclick="toggleMI(this,'Interpersonal')">
+          <input type="checkbox" name="mi" value="Interpersonal" class="hidden">
+          <span class="text-3xl block mb-1.5">👤</span>
+          <p class="text-xs font-bold text-slate-700 mb-0.5">Interpersonal</p>
+          <p class="text-[10px] text-slate-400 leading-tight">Mengenal diri, tahu kelebihan & kelemahan</p>
+        </div>
+        <div class="mi-card border-2 border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all" onclick="toggleMI(this,'Intrapersonal')">
+          <input type="checkbox" name="mi" value="Intrapersonal" class="hidden">
+          <span class="text-3xl block mb-1.5">👥</span>
+          <p class="text-xs font-bold text-slate-700 mb-0.5">Intrapersonal</p>
+          <p class="text-[10px] text-slate-400 leading-tight">Pandai bergaul, bijak, empati tinggi</p>
+        </div>
+        <div class="mi-card border-2 border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all" onclick="toggleMI(this,'Mathematical')">
+          <input type="checkbox" name="mi" value="Mathematical" class="hidden">
+          <span class="text-3xl block mb-1.5">🔢</span>
+          <p class="text-xs font-bold text-slate-700 mb-0.5">Matematis</p>
+          <p class="text-[10px] text-slate-400 leading-tight">Berhitung, mengukur, memprediksi</p>
+        </div>
+        <div class="mi-card border-2 border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all" onclick="toggleMI(this,'Language')">
+          <input type="checkbox" name="mi" value="Language" class="hidden">
+          <span class="text-3xl block mb-1.5">📖</span>
+          <p class="text-xs font-bold text-slate-700 mb-0.5">Bahasa</p>
+          <p class="text-[10px] text-slate-400 leading-tight">Linguistik, adaptasi bahasa, dialek</p>
+        </div>
+        <div class="mi-card border-2 border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all" onclick="toggleMI(this,'Logical')">
+          <input type="checkbox" name="mi" value="Logical" class="hidden">
+          <span class="text-3xl block mb-1.5">🔍</span>
+          <p class="text-xs font-bold text-slate-700 mb-0.5">Logis</p>
+          <p class="text-[10px] text-slate-400 leading-tight">Analisa mendalam, menarik kesimpulan</p>
+        </div>
+        <div class="mi-card border-2 border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all col-span-3 sm:col-span-1" onclick="toggleMI(this,'Kinesthetic')">
+          <input type="checkbox" name="mi" value="Kinesthetic" class="hidden">
+          <span class="text-3xl block mb-1.5">🤸</span>
+          <p class="text-xs font-bold text-slate-700 mb-0.5">Kinestetik</p>
+          <p class="text-[10px] text-slate-400 leading-tight">Gerak, olahraga, seni tari, teater</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-3 mt-2">
+    <button onclick="goTo(3)" class="flex items-center gap-2 px-5 py-3.5 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all active:scale-95">
+      <i class="fa-solid fa-arrow-left"></i> Kembali
+    </button>
+    <button onclick="doFinish()" class="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm shadow-lg shadow-amber-200 transition-all active:scale-95">
+      <i class="fa-solid fa-paper-plane"></i> Selesai & Kirim Hasil Tes
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ STEP 5 — LOADING ═══════════════════════════════ -->
+<div id="step-5" class="step-panel">
+  <div class="text-center py-16 px-4">
+    <div class="loader-ring mx-auto mb-6"></div>
+    <span class="text-4xl block mb-3">📄</span>
+    <h2 class="font-display text-xl font-700 text-blue-900 mb-2">Menyiapkan berkas hasil tesmu...</h2>
+    <p class="text-sm text-slate-400 mb-8" id="loadingStatus">Mengumpulkan semua jawaban...</p>
+    
+    <div class="bg-white rounded-2xl border-2 border-blue-100 shadow-sm p-5 text-left max-w-sm mx-auto">
+      <div class="flex flex-col gap-3">
+        <div class="load-item flex items-center gap-3 opacity-30 transition-all duration-500" id="li1">
+          <div class="load-dot w-2 h-2 rounded-full bg-slate-300 flex-shrink-0 transition-all duration-500"></div>
+          <span class="mr-1">📋</span>
+          <span class="text-xs text-slate-500">Merangkum data diri peserta...</span>
+        </div>
+        <div class="load-item flex items-center gap-3 opacity-30 transition-all duration-500" id="li2">
+          <div class="load-dot w-2 h-2 rounded-full bg-slate-300 flex-shrink-0 transition-all duration-500"></div>
+          <span class="mr-1">🧠</span>
+          <span class="text-xs text-slate-500">Mengemas jawaban kuis dominasi otak...</span>
+        </div>
+        <div class="load-item flex items-center gap-3 opacity-30 transition-all duration-500" id="li3">
+          <div class="load-dot w-2 h-2 rounded-full bg-slate-300 flex-shrink-0 transition-all duration-500"></div>
+          <span class="mr-1">🏆</span>
+          <span class="text-xs text-slate-500">Mencatat pilihan kecerdasan majemuk...</span>
+        </div>
+        <div class="load-item flex items-center gap-3 opacity-30 transition-all duration-500" id="li4">
+          <div class="load-dot w-2 h-2 rounded-full bg-slate-300 flex-shrink-0 transition-all duration-500"></div>
+          <span class="mr-1">📄</span>
+          <span class="text-xs text-slate-500">Membuat file PDF hasil tes...</span>
+        </div>
+        <div class="load-item flex items-center gap-3 opacity-30 transition-all duration-500" id="li5">
+          <div class="load-dot w-2 h-2 rounded-full bg-slate-300 flex-shrink-0 transition-all duration-500"></div>
+          <span class="mr-1">✅</span>
+          <span class="text-xs text-slate-500">Berkas siap dikirimkan ke ANHAR Foundation!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ STEP 6 — SELESAI ═══════════════════════════════ -->
+<div id="step-6" class="step-panel">
+  
+  <div class="text-center pt-4 pb-2">
+    <span class="text-6xl block mb-4" style="animation: bounceIn 0.6s cubic-bezier(0.22,1,0.36,1);">🎉</span>
+    <h1 class="font-display text-2xl sm:text-3xl font-800 text-emerald-600 mb-3 leading-tight">Tes Selesai!</h1>
+    <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto mb-6">Terima kasih sudah menyelesaikan A-TBK Self Assessment. Hasil tesmu akan dianalisa secara mendalam oleh <strong>ANHAR Foundation</strong> dan disampaikan langsung kepadamu. 🌟</p>
+  </div>
+
+  <div class="bg-gradient-to-br from-blue-50 to-violet-50 border-2 border-blue-200 rounded-2xl p-5 text-center mb-5">
+    <span class="text-4xl block mb-2">📎</span>
+    <p class="text-sm font-bold text-blue-800 leading-relaxed">File PDF berisi seluruh jawaban tes sudah siap!<br>Ikuti 2 langkah berikut untuk mengirimkan ke ANHAR Foundation.</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm p-5 mb-4">
+    <p class="font-display text-sm font-700 text-emerald-800 flex items-center gap-2 mb-4">📋 Cara Mengirim Hasil Tesmu</p>
+    <div class="flex gap-3 mb-3.5 text-sm text-slate-500 leading-relaxed">
+      <div class="w-7 h-7 min-w-7 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white text-xs font-bold">1</div>
+      <p><strong class="text-slate-700">Klik "Download PDF Hasil Tes"</strong> di bawah. File PDF berisi seluruh jawaban tesmu akan tersimpan otomatis di perangkatmu.</p>
+    </div>
+    <div class="flex gap-3 text-sm text-slate-500 leading-relaxed">
+      <div class="w-7 h-7 min-w-7 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white text-xs font-bold">2</div>
+      <p><strong class="text-slate-700">Klik "Kirim via WhatsApp"</strong> — PDF akan otomatis terdownload lalu WhatsApp terbuka. Di halaman WhatsApp, tekan ikon <strong>lampiran 📎</strong>, pilih file PDF yang baru didownload dari folder <strong>Downloads</strong>, lalu kirim pesan.</p>
+    </div>
+  </div>
+
+  <div class="bg-blue-50 border-l-4 border-blue-500 rounded-xl px-4 py-3 mb-5 flex gap-2.5 text-xs text-blue-800 leading-relaxed">
+    <span class="flex-shrink-0">🔒</span>
+    <span>Hasilmu <strong>tidak ditampilkan di aplikasi ini</strong>. Hanya ANHAR Foundation yang akan menganalisa dan menyampaikan hasilnya kepadamu secara personal.</span>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <button id="btnDownloadPDF" onclick="downloadPDF()" class="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-700 text-white font-bold shadow-lg shadow-blue-200 transition-all active:scale-95">
+      <i class="fa-solid fa-file-arrow-down text-lg"></i> Langkah 1 — Download PDF Hasil Tes
+    </button>
+    <button id="btnSendWA" onclick="sendToWA()" class="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl bg-gradient-to-r from-green-500 to-teal-600 text-white font-bold shadow-lg shadow-green-200 transition-all active:scale-95">
+      <i class="fa-brands fa-whatsapp text-lg"></i> Langkah 2 — Kirim via WhatsApp ke ANHAR Foundation
+    </button>
+    <button onclick="location.reload()" class="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all active:scale-95">
+      🔄 Isi Tes Ulang dari Awal
+    </button>
+  </div>
+  <p class="text-xs text-slate-400 text-center mt-4 leading-relaxed">Tombol Langkah 2 akan otomatis mendownload PDF lalu membuka WhatsApp. Lampirkan file PDF dari folder Downloads, lalu kirim. 📩</p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const data = {};
+let cur = 0;
+let selectedJenjang = '';
+let uploadedImageData = null;
+let pdfFileName = '';
+
+function setJenjang(val, el) {
+  selectedJenjang = val;
+  document.querySelectorAll('.jenjang-pill').forEach(p => p.classList.remove('checked'));
+  el.classList.add('checked');
+}
+
+function toggleMI(card, val) {
+  const selected = document.querySelectorAll('#miGrid .mi-card.selected');
+  if (!card.classList.contains('selected') && selected.length >= 3) {
+    card.style.borderColor = '#ef4444';
+    setTimeout(() => { card.style.borderColor = ''; }, 600);
+    return;
+  }
+  card.classList.toggle('selected');
+  card.querySelector('input[type=checkbox]').checked = card.classList.contains('selected');
+  const count = document.querySelectorAll('#miGrid .mi-card.selected').length;
+  document.getElementById('miCounter').textContent = count + ' / 3 dipilih';
+}
+
+function goTo(step) {
+  if (step > cur && !validate(cur)) return;
+  document.getElementById('step-' + cur).classList.remove('active');
+  cur = step;
+  document.getElementById('step-' + step).classList.add('active');
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const pw = document.getElementById('progressWrap');
+  pw.style.display = (cur === 0 || cur >= 5) ? 'none' : 'block';
+  
+  const emojis = { 1: '📋', 2: '📷', 3: '🧠', 4: '🏆' };
+  [1, 2, 3, 4].forEach(s => {
+    const dot = document.getElementById('dot' + s);
+    const lbl = document.getElementById('lbl' + s);
+    if (!dot) return;
+    if (cur > s) {
+      dot.textContent = '✅';
+      dot.className = 'ps-dot w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all bg-blue-600 text-white border-2 border-blue-600 shadow-md shadow-blue-200';
+      lbl.className = 'text-[10px] font-bold mt-1 text-center leading-tight text-blue-600';
+    } else if (cur === s) {
+      dot.textContent = emojis[s];
+      dot.className = 'ps-dot w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all bg-amber-400 text-white border-2 border-amber-400 shadow-md shadow-amber-200 active-dot';
+      lbl.className = 'text-[10px] font-bold mt-1 text-center leading-tight text-blue-800';
+    } else {
+      dot.textContent = emojis[s];
+      dot.className = 'ps-dot w-9 h-9 rounded-full border-2 border-slate-200 bg-white flex items-center justify-center text-sm font-bold text-slate-400 transition-all';
+      lbl.className = 'text-[10px] font-bold text-slate-400 mt-1 text-center leading-tight';
+    }
+    // Update connector line
+    const line = document.getElementById('line' + s);
+    if (line) line.className = 'absolute top-4.5 left-1/2 w-full h-0.5 z-0 transition-all ' + (cur > s ? 'bg-blue-500' : 'bg-slate-200');
+  });
+}
+
+function validate(step) {
+  if (step === 0) return true;
+  if (step === 1) {
+    const name = document.getElementById('studentName').value.trim();
+    const phone = document.getElementById('studentPhone').value.trim();
+    const school = document.getElementById('schoolName').value.trim();
+    if (!name)   { alert('😊 Tuliskan nama lengkapmu dulu ya!'); return false; }
+    if (!phone)  { alert('📱 Nomor HP perlu diisi juga ya!'); return false; }
+    if (!school) { alert('🏫 Nama sekolah atau instansi perlu diisi!'); return false; }
+    if (!selectedJenjang) { alert('📚 Pilih jenjang pendidikanmu dulu ya!'); return false; }
+    data.name = name; data.phone = phone; data.school = school;
+    data.age = document.getElementById('studentAge').value || '—';
+    data.gender = document.getElementById('studentGender').value;
+    data.jenjang = selectedJenjang;
+  }
+  if (step === 3) {
+    const le  = document.querySelector('input[name="q_learn"]:checked');
+    const ro  = document.querySelector('input[name="q_role"]:checked');
+    const bqs = [1,2,3,4,5,6].map(i => document.querySelector('input[name="bq'+i+'"]:checked'));
+    if (!le) { alert('👁️ Pilih gaya belajarmu dulu ya!'); return false; }
+    if (bqs.some(b => !b)) { alert('🧠 Jawab semua 6 pertanyaan tes dominasi otak ya!'); return false; }
+    if (!ro) { alert('👥 Pilih peranmu dalam kerja kelompok ya!'); return false; }
+    data.learningStyle = le.value; data.teamRole = ro.value;
+    data.bq = bqs.map(b => b.value);
+    const kiri = data.bq.filter(a => a === 'kiri').length;
+    const kanan = data.bq.filter(a => a === 'kanan').length;
+    data.brainScoreKiri = kiri; data.brainScoreKanan = kanan;
+    data.brainType = kanan > kiri ? 'Perasaan / Otak Kanan Dominan' : 'Logika / Otak Kiri Dominan';
+    data.pctLeft = Math.round((kiri / 6) * 100);
+    data.pctRight = Math.round((kanan / 6) * 100);
+  }
+  if (step === 4) {
+    data.multipleIntelligence = Array.from(document.querySelectorAll('#miGrid .mi-card.selected')).map(c => c.querySelector('input').value);
+  }
+  return true;
+}
+
+function doFinish() {
+  if (!validate(4)) return;
+  goTo(5);
+  const phases = [
+    { id: 'li1', text: 'Merangkum data diri peserta...' },
+    { id: 'li2', text: 'Mengemas jawaban kuis dominasi otak...' },
+    { id: 'li3', text: 'Mencatat pilihan kecerdasan majemuk...' },
+    { id: 'li4', text: 'Membuat file PDF hasil tes...' },
+    { id: 'li5', text: 'Berkas siap dikirimkan ke ANHAR Foundation!' },
+  ];
+  let i = 0;
+  const tick = setInterval(() => {
+    if (i > 0) {
+      const prev = document.getElementById(phases[i-1].id);
+      prev.classList.remove('opacity-30');
+      prev.querySelector('.load-dot').classList.remove('bg-slate-300');
+      prev.querySelector('.load-dot').classList.add('bg-emerald-500');
+    }
+    if (i < phases.length) {
+      document.getElementById('loadingStatus').textContent = phases[i].text;
+      const cur_el = document.getElementById(phases[i].id);
+      cur_el.classList.remove('opacity-30');
+      i++;
+    } else clearInterval(tick);
+  }, 600);
+  setTimeout(() => { goTo(6); }, phases.length * 600 + 500);
+}
+
+// PDF Labels
+const BQ_QUESTIONS = [
+  'Kalau harus ambil keputusan penting, lebih pakai:',
+  'Kamar atau meja biasanya:',
+  'Kalau waktu luang, lebih suka:',
+  'Tidak suka kalau orang lain datang terlambat:',
+  'Tanpa lihat jam, bisa memperkirakan sudah jam berapa:',
+  'Warna yang paling disukai:',
+];
+const BQ_LABELS = [
+  { kiri:'Logika & Analisa', kanan:'Firasat & Perasaan' },
+  { kiri:'Rapi & Teratur', kanan:'Agak Berantakan' },
+  { kiri:'Baca Buku / Belajar', kanan:'Kunjungi / Chat Teman' },
+  { kiri:'Iya, sangat tidak suka terlambat', kanan:'Santai, tidak masalah' },
+  { kanan:'Bisa memperkirakan, cukup akurat', kiri:'Sulit, sering meleset' },
+  { kiri:'Warna Teduh / Netral', kanan:'Warna Cerah / Terang' },
+];
+const LEARN_LABELS = {
+  Visual: 'Belajar lewat gambar / diagram / video / tulisan',
+  Auditory: 'Belajar lewat mendengar / diskusi / penjelasan lisan',
+  Kinesthetic: 'Belajar lewat praktik langsung / bergerak',
+};
+const ROLE_LABELS = {
+  Pemimpin: 'Pemimpin — memimpin dan mengatur jalannya kelompok',
+  Eksekutor: 'Eksekutor — mengerjakan tugas dengan tekun dan serius',
+  Mediator: 'Mediator — menjaga suasana kelompok tetap rukun dan harmonis',
+  Kreator: 'Kreator — menghadirkan ide-ide kreatif dan segar',
+};
+const MI_LABELS = {
+  Musical: 'Suka nyanyi, main musik, ritme',
+  Interpersonal: 'Mengenal diri, tahu kelebihan & kelemahan',
+  Intrapersonal: 'Pandai bergaul, bijak, empati tinggi',
+  Mathematical: 'Berhitung, mengukur, memprediksi',
+  Language: 'Adaptasi bahasa, dialek, komunikasi',
+  Logical: 'Analisa mendalam, menarik kesimpulan',
+  Kinesthetic: 'Gerak, olahraga, seni tari, teater',
+};
+
+function buildPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const PW = 210, ML = 18, CW = PW - ML * 2;
+  let y = 0;
+
+  function newPage() { doc.addPage(); y = 18; }
+  function checkY(need) { if (y + need > 276) newPage(); }
+
+  function secBanner(title) {
+    checkY(12);
+    doc.setFillColor(29, 78, 216);
+    doc.roundedRect(ML, y, CW, 10, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(255, 255, 255);
+    doc.text(title, ML + 4, y + 7);
+    y += 14;
+  }
+
+  function labelValue(label, value) {
+    checkY(9);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(71, 85, 105);
+    doc.text(label, ML, y);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(30, 41, 59);
+    const lines = doc.splitTextToSize(String(value || '—'), CW - 58);
+    doc.text(lines, ML + 58, y);
+    y += Math.max(7.5, lines.length * 5.2);
+  }
+
+  function ansBox(q, a, bgR, bgG, bgB) {
+    checkY(22);
+    const qLines = doc.splitTextToSize(q, CW - 8);
+    const aLines = doc.splitTextToSize(a, CW - 8);
+    const bh = (qLines.length + aLines.length) * 4.8 + 8;
+    doc.setFillColor(bgR||248, bgG||250, bgB||252);
+    doc.setDrawColor(219, 234, 254); doc.setLineWidth(0.35);
+    doc.roundedRect(ML, y, CW, bh, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(71, 85, 105);
+    doc.text(qLines, ML + 4, y + 5.5);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(29, 78, 216);
+    doc.text(aLines, ML + 4, y + 5.5 + qLines.length * 4.8);
+    y += bh + 4;
+  }
+
+  function divider() {
+    checkY(6);
+    doc.setDrawColor(219, 234, 254); doc.setLineWidth(0.3);
+    doc.line(ML, y, PW - ML, y);
+    y += 5;
+  }
+
+  // COVER
+  doc.setFillColor(29, 78, 216); doc.rect(0, 0, PW, 55, 'F');
+  doc.setFillColor(124, 58, 237); doc.rect(0, 40, PW, 15, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(191, 219, 254);
+  doc.text('ANHAR FOUNDATION  |  A-TBK SELF ASSESSMENT  |  DOKUMEN HASIL TES (RAHASIA)', ML, 12);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(255, 255, 255);
+  doc.text('Berkas Hasil Tes A-TBK', ML, 28);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(196, 181, 253);
+  doc.text('Self Assessment Karakter  —  ANHAR Foundation', ML, 37);
+
+  doc.setFillColor(240, 249, 255);
+  doc.roundedRect(ML, 50, CW, 30, 3, 3, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(29, 78, 216);
+  doc.text(data.name || '—', ML + 4, 61);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(71, 85, 105);
+  doc.text((data.school||'—') + '  |  ' + (data.jenjang||'—') + '  |  ' + (data.age||'—') + ' tahun  |  ' + (data.gender||'—'), ML + 4, 68);
+  doc.text('No. HP / WA: ' + (data.phone||'—'), ML + 4, 74);
+  doc.text('Tanggal: ' + new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}), ML + 4, 80);
+
+  y = 92;
+
+  doc.setFillColor(254, 243, 199); doc.setDrawColor(245, 158, 11); doc.setLineWidth(0.5);
+  doc.roundedRect(ML, y, CW, 13, 2, 2, 'FD');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(120, 53, 15);
+  doc.text('DOKUMEN RAHASIA — Untuk dianalisa oleh ANHAR Foundation', ML + 4, y + 5.5);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(146, 64, 14);
+  doc.text('Berkas ini berisi jawaban mentah peserta. Hasil analisa akan disampaikan secara personal oleh ANHAR Foundation.', ML + 4, y + 10);
+  y += 18;
+
+  secBanner('A. DATA DIRI PESERTA');
+  labelValue('Nama Lengkap', data.name);
+  labelValue('Jenis Kelamin', data.gender);
+  labelValue('Usia', (data.age||'—') + ' tahun');
+  labelValue('Asal Sekolah', data.school);
+  labelValue('Jenjang Pendidikan', data.jenjang);
+  labelValue('No. HP / WhatsApp', data.phone);
+  y += 2; divider();
+
+  secBanner('B. FOTO TULISAN TANGAN');
+  if (uploadedImageData) {
+    checkY(82);
+    try { doc.addImage(uploadedImageData, 'JPEG', ML, y, CW, 78); y += 82; }
+    catch(e) {
+      doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(148,163,184);
+      doc.text('Foto telah diupload — tidak dapat dirender dalam format PDF.', ML, y + 7); y += 14;
+    }
+  } else {
+    doc.setFillColor(241, 245, 249); doc.setDrawColor(219, 234, 254);
+    doc.roundedRect(ML, y, CW, 16, 2, 2, 'FD');
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(148, 163, 184);
+    doc.text('Peserta tidak mengupload foto tulisan tangan.', ML + 4, y + 10); y += 22;
+  }
+  divider();
+
+  secBanner('C. GAYA BELAJAR (VAK)');
+  ansBox('Pertanyaan 8: Cara paling mudah memahami pelajaran baru:', LEARN_LABELS[data.learningStyle] || data.learningStyle || '—');
+  divider();
+
+  secBanner('D. TES DOMINASI OTAK (6 Pertanyaan)');
+  const bqAns = data.bq || [];
+  BQ_QUESTIONS.forEach((q, i) => {
+    const raw = bqAns[i] || '—';
+    const lbl = (BQ_LABELS[i] && BQ_LABELS[i][raw]) ? BQ_LABELS[i][raw] : raw;
+    ansBox('Pertanyaan ' + (9+i) + ': ' + q, lbl, raw==='kiri'?235:255, raw==='kiri'?245:249, raw==='kiri'?255:252);
+  });
+  y += 4; divider();
+
+  secBanner('E. PERAN DALAM KERJA KELOMPOK');
+  ansBox('Pertanyaan 15: Kalau kerja kelompok, biasanya berperan sebagai:', ROLE_LABELS[data.teamRole] || data.teamRole || '—');
+  divider();
+
+  secBanner('F. KECERDASAN MAJEMUK (Pilihan Peserta)');
+  const mi = data.multipleIntelligence || [];
+  if (!mi.length) {
+    doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(148,163,184);
+    doc.text('Peserta tidak memilih kecerdasan majemuk.', ML, y + 6); y += 12;
+  } else {
+    const colors = [[237,233,254],[219,234,254],[209,250,229]];
+    const tcolors = [[76,29,149],[29,78,216],[6,95,70]];
+    mi.forEach((m, i) => {
+      checkY(11);
+      const c = colors[i]||colors[2]; const t = tcolors[i]||tcolors[2];
+      doc.setFillColor(c[0],c[1],c[2]); doc.setDrawColor(c[0]-20,c[1]-20,c[2]-20);
+      doc.roundedRect(ML, y, CW, 10, 2, 2, 'FD');
+      doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(t[0],t[1],t[2]);
+      doc.text('#'+(i+1)+'  '+(MI_LABELS[m]||m), ML+4, y+6.8); y += 13;
+    });
+  }
+  y += 4; divider();
+
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFillColor(30, 41, 59); doc.rect(0, 284, PW, 13, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(148,163,184);
+    doc.text('ANHAR Foundation  •  A-TBK Self Assessment  •  Dokumen Rahasia untuk Keperluan Analisa Grafologi & Psikotes  •  Halaman '+p+' / '+totalPages, ML, 292);
+  }
+  return doc;
+}
+
+function downloadPDF() {
+  try {
+    const doc = buildPDF();
+    const safeName = (data.name||'Peserta').replace(/[^a-zA-Z0-9\s]/g,'').replace(/\s+/g,'-');
+    const dateStr = new Date().toISOString().slice(0,10);
+    pdfFileName = 'Hasil-Tes-ATBK-'+safeName+'-'+dateStr+'.pdf';
+    doc.save(pdfFileName);
+    const btn = document.getElementById('btnDownloadPDF');
+    btn.innerHTML = '<i class="fa-solid fa-check-circle text-lg"></i> PDF Berhasil Didownload! ✅';
+    btn.className = btn.className.replace('from-blue-500 to-blue-700','from-emerald-500 to-teal-600').replace('shadow-blue-200','shadow-emerald-200');
+    btn.onclick = null;
+  } catch(err) {
+    alert('Terjadi kesalahan saat membuat PDF. Silakan coba lagi.\n'+err.message);
+  }
+}
+
+function sendToWA() {
+  const btn = document.getElementById('btnDownloadPDF');
+  if (!btn.innerHTML.includes('Berhasil')) {
+    try {
+      const doc = buildPDF();
+      const safeName = (data.name||'Peserta').replace(/[^a-zA-Z0-9\s]/g,'').replace(/\s+/g,'-');
+      const dateStr = new Date().toISOString().slice(0,10);
+      pdfFileName = 'Hasil-Tes-ATBK-'+safeName+'-'+dateStr+'.pdf';
+      doc.save(pdfFileName);
+      btn.innerHTML = '<i class="fa-solid fa-check-circle text-lg"></i> PDF Berhasil Didownload! ✅';
+      btn.onclick = null;
+    } catch(err) { alert('Gagal membuat PDF. Silakan coba Langkah 1 terlebih dahulu.\n'+err.message); return; }
+  }
+  const tanggal = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const msg = encodeURIComponent(
+    'Assalamualaikum ANHAR Foundation 👋\n\n'+
+    'Saya telah menyelesaikan A-TBK Self Assessment.\n'+
+    'File PDF hasil tes saya terlampir bersama pesan ini.\n\n'+
+    '📋 *Data Peserta:*\n'+
+    '• Nama      : '+(data.name||'—')+'\n'+
+    '• Sekolah   : '+(data.school||'—')+'\n'+
+    '• Jenjang   : '+(data.jenjang||'—')+'\n'+
+    '• No. HP    : '+(data.phone||'—')+'\n'+
+    '• Tgl. Tes  : '+tanggal+'\n\n'+
+    '📎 *File PDF hasil tes terlampir (sudah terdownload di perangkatmu).*\n\n'+
+    'Mohon dianalisa ya, terima kasih banyak! 🙏'
+  );
+  setTimeout(() => { window.open('https://api.whatsapp.com/send/?phone=6285215544115&text='+msg,'_blank'); }, 800);
+}
+
+// Image Upload
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    uploadedImageData = ev.target.result;
+    const img = document.getElementById('previewImage');
+    img.src = ev.target.result;
+    img.classList.remove('hidden');
+    document.getElementById('uploadPlaceholder').style.display = 'none';
+    document.getElementById('uploadZone').classList.add('has-img');
+    document.getElementById('uploadZone').style.padding = '10px';
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+</body>
+</html>
